@@ -3,8 +3,6 @@ const navToggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector("[data-nav]");
 const navLinks = document.querySelectorAll(".site-nav a");
 const siteFooter = document.querySelector(".site-footer");
-const form = document.querySelector("#contactForm");
-const statusText = document.querySelector("#formStatus");
 const loader = document.querySelector("[data-loader]");
 const slides = [...document.querySelectorAll(".hero-slide")];
 const slideButtons = [...document.querySelectorAll("[data-slide]")];
@@ -14,10 +12,6 @@ const lightbox = document.querySelector("[data-lightbox]");
 const lightboxImage = document.querySelector("[data-lightbox-image]");
 const lightboxClose = document.querySelector("[data-lightbox-close]");
 const accordionButtons = [...document.querySelectorAll("[data-accordion-trigger]")];
-const formStartedAt = document.querySelector("#formStartedAt");
-
-if (formStartedAt) formStartedAt.value = String(Date.now());
-
 const analyticsId = "__GA4_MEASUREMENT_ID__";
 if (/^G-[A-Z0-9]+$/i.test(analyticsId)) {
   window.dataLayer = window.dataLayer || [];
@@ -210,46 +204,3 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && lightbox?.classList.contains("is-open")) closeLightbox();
 });
 
-form?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!form.reportValidity()) return;
-
-  const formData = new FormData(form);
-  const payload = Object.fromEntries(formData.entries());
-  const submitButton = form.querySelector('[type="submit"]');
-  const originalLabel = submitButton?.textContent;
-
-  statusText?.classList.remove("error");
-  if (statusText) statusText.textContent = "Sending your enquiry...";
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = "Sending...";
-  }
-
-  fetch("/api/contact", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  })
-    .then(async (response) => {
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.success) throw new Error(result.message || "Your enquiry could not be sent. Please try again.");
-      if (statusText) statusText.textContent = result.message || "Thank you. Your enquiry has been received.";
-      form.reset();
-      if (formStartedAt) formStartedAt.value = String(Date.now());
-      window.turnstile?.reset();
-    })
-    .catch((error) => {
-      if (statusText) {
-        statusText.textContent = error.message || "A network error occurred. Please try again or contact us by phone or email.";
-        statusText.classList.add("error");
-      }
-      window.turnstile?.reset();
-    })
-    .finally(() => {
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalLabel || "Send Enquiry";
-      }
-    });
-});

@@ -30,13 +30,17 @@ test("generated sitemap and robots rules expose only clean site routes", async (
   assert.match(sitemap, /https:\/\/continentalagro\.com\/contact/);
   assert.match(robots, /Allow: \//);
   assert.match(robots, /Sitemap: https:\/\/continentalagro\.com\/sitemap\.xml/);
-  assert.match(robots, /Disallow: \/api\//);
+  assert.match(robots, /Disallow: \/\.netlify\//);
 });
 
-test("contact form is discoverable by Netlify form detection and keeps its API endpoint", async () => {
+test("contact form uses native Netlify Forms with a honeypot and custom success route", async () => {
   const contact = await readFile(path.join(output, "contact.html"), "utf8");
-  assert.match(contact, /<form[^>]*name="contact"[^>]*data-netlify="true"[^>]*action="\/api\/contact"/i);
+  assert.match(contact, /<form[^>]*name="contact"[^>]*data-netlify="true"[^>]*netlify-honeypot="bot-field"[^>]*action="\/contact-success"/i);
   assert.match(contact, /<input type="hidden" name="form-name" value="contact"\s*\/>/i);
+  assert.match(contact, /name="bot-field"/i);
+  assert.doesNotMatch(contact, /\/api\/contact|turnstile/i);
+  const success = await readFile(path.join(output, "contact-success.html"), "utf8");
+  assert.match(success, /name="robots" content="noindex,follow"/i);
 });
 
 test("public build contains only the deployable website", async () => {

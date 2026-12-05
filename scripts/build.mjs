@@ -11,11 +11,9 @@ if (parsedSiteUrl.protocol !== "https:" || parsedSiteUrl.username || parsedSiteU
 }
 const siteUrl = parsedSiteUrl.origin;
 const ga4MeasurementId = process.env.GA4_MEASUREMENT_ID || "";
-const turnstileSiteKey = process.env.PUBLIC_TURNSTILE_SITE_KEY || "";
 const searchConsoleToken = process.env.GOOGLE_SITE_VERIFICATION || "";
 
 if (ga4MeasurementId && !/^G-[A-Z0-9]+$/i.test(ga4MeasurementId)) throw new Error("GA4_MEASUREMENT_ID must use the G-XXXXXXXX format.");
-if (turnstileSiteKey && !/^[A-Za-z0-9_-]{10,}$/.test(turnstileSiteKey)) throw new Error("PUBLIC_TURNSTILE_SITE_KEY has an unexpected format.");
 if (searchConsoleToken && !/^[A-Za-z0-9_-]+$/.test(searchConsoleToken)) throw new Error("GOOGLE_SITE_VERIFICATION has an unexpected format.");
 
 const pages = {
@@ -66,14 +64,20 @@ const pages = {
     hero: "plant-front.jpg",
     title: "Contact Continental Agro Tarai Seeds | Dealer Enquiry",
     description: "Contact Continental Agro Tarai Seeds for wheat seed, dealer, bulk supply, farmer, and international business enquiries."
+  },
+  "contact-success.html": {
+    path: "/contact-success",
+    hero: "plant-front.jpg",
+    title: "Enquiry Received | Continental Agro Tarai Seeds",
+    description: "Your enquiry has been received by Continental Agro Tarai Seeds.",
+    sitemap: false
   }
 };
 
 const publicValues = {
   "__SITE_URL__": siteUrl,
   "__GA4_MEASUREMENT_ID__": ga4MeasurementId,
-  "__GOOGLE_SITE_VERIFICATION__": searchConsoleToken,
-  "__TURNSTILE_SITE_KEY__": escapeAttribute(turnstileSiteKey)
+  "__GOOGLE_SITE_VERIFICATION__": searchConsoleToken
 };
 
 await rm(output, { recursive: true, force: true });
@@ -127,18 +131,11 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
       ].filter(Boolean).join("\n    ");
       content = content.replace(/<title>[\s\S]*?<\/title>/i, `<title>${metadata.title}</title>`)
         .replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${metadata.description}" />`);
-      content = content.replace("<!-- SEO_METADATA -->", seo);
+      const seoMetadata = metadata.sitemap === false
+        ? `${seo}\n    <meta name="robots" content="noindex,follow" />`
+        : seo;
+      content = content.replace("<!-- SEO_METADATA -->", seoMetadata);
       content = content.replace("</head>", `    <link rel="preload" as="image" href="${siteUrl}/assets/${metadata.hero}" fetchpriority="high" />\n  </head>`);
-
-      if (entry.name === "contact.html" && turnstileSiteKey) {
-        content = content.replace("<!-- TURNSTILE_SCRIPT -->", '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>');
-      } else if (entry.name === "contact.html") {
-        content = content.replace("<!-- TURNSTILE_SCRIPT -->", "")
-          .replace(/<div class="cf-turnstile"[^>]*><\/div>/, '<p class="form-protection-note">Online form protection is not configured yet. Please call <a href="tel:18001202845">1800 120 2845</a> or email <a href="mailto:Customerservices@continentalagro.com">Customerservices@continentalagro.com</a>.</p>')
-          .replace('<button class="btn primary form-submit" type="submit">Send Enquiry</button>', '<button class="btn primary form-submit" type="submit" disabled>Online form unavailable</button>');
-      } else {
-        content = content.replace("<!-- TURNSTILE_SCRIPT -->", "");
-      }
 
       if (entry.name === "index.html") {
         const businessSchema = {
@@ -198,13 +195,10 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   await cp(source, destination);
 }
 
-const routes = Object.values(pages).map((page) => page.path);
+const routes = Object.values(pages).filter((page) => page.sitemap !== false).map((page) => page.path);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((route) => `  <url><loc>${siteUrl}${route}</loc></url>`).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(output, "sitemap.xml"), sitemap);
-await writeFile(path.join(output, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /.netlify/\nDisallow: /api/\nSitemap: ${siteUrl}/sitemap.xml\n`);
+await writeFile(path.join(output, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /.netlify/\nSitemap: ${siteUrl}/sitemap.xml\n`);
 
 console.log(`Built ${Object.keys(pages).length} pages for ${siteUrl} into dist/`);
 
-function escapeAttribute(value) {
-  return String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
