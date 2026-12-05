@@ -8,7 +8,7 @@ const originalEnv = Object.fromEntries(keys.map((key) => [key, process.env[key]]
 const originalFetch = globalThis.fetch;
 
 function configureEnvironment() {
-  process.env.SITE_URL = "https://www.continentalagro.in";
+  process.env.SITE_URL = "https://continentalagro.com";
   process.env.SUPABASE_URL = "https://example.supabase.co";
   process.env.SUPABASE_SECRET_KEY = "test-only-secret";
   process.env.TURNSTILE_SECRET_KEY = "test-only-turnstile-secret";
@@ -30,8 +30,8 @@ function validPayload(overrides = {}) {
   };
 }
 
-function request(payload, origin = "https://www.continentalagro.in") {
-  return new Request("https://www.continentalagro.in/api/contact", {
+function request(payload, origin = "https://continentalagro.com") {
+  return new Request("https://continentalagro.com/api/contact", {
     method: "POST",
     headers: { origin, "content-type": "application/json" },
     body: JSON.stringify(payload)
@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 test("rejects unsupported methods", async () => {
-  const response = await contact(new Request("https://www.continentalagro.in/api/contact"), { ip: "203.0.113.2" });
+  const response = await contact(new Request("https://continentalagro.com/api/contact"), { ip: "203.0.113.2" });
   assert.equal(response.status, 405);
 });
 
@@ -96,7 +96,7 @@ test("validates spam token and stores a successful enquiry", async () => {
     calls.push({ url: String(url), options });
     if (String(url).includes("consume_contact_rate_limit")) return Response.json(true);
     if (String(url).includes("siteverify")) {
-      return Response.json({ success: true, hostname: "www.continentalagro.in", action: "contact" });
+      return Response.json({ success: true, hostname: "continentalagro.com", action: "contact" });
     }
     return new Response(null, { status: 201 });
   };

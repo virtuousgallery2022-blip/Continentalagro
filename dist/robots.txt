@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /.netlify/
 Disallow: /api/
-Sitemap: https://www.continentalagro.in/sitemap.xml
+Sitemap: https://continentalagro.com/sitemap.xml

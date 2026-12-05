@@ -13,7 +13,7 @@ test("all generated pages have crawlable metadata and one main heading", async (
     const html = await readFile(path.join(output, `${pageName}.html`), "utf8");
     assert.match(html, /<title>[^<]+<\/title>/i, `${pageName} title`);
     assert.match(html, /<meta name="description" content="[^"]+"\s*\/>/i, `${pageName} description`);
-    assert.match(html, /<link rel="canonical" href="https:\/\/www\.continentalagro\.in[^\"]*"\s*\/>/i, `${pageName} canonical`);
+    assert.match(html, /<link rel="canonical" href="https:\/\/continentalagro\.com[^\"]*"\s*\/>/i, `${pageName} canonical`);
     assert.match(html, /<meta property="og:title" content="[^"]+"\s*\/>/i, `${pageName} Open Graph title`);
     assert.equal((html.match(/<h1\b/gi) || []).length, 1, `${pageName} has exactly one h1`);
     assert.doesNotMatch(html, /SEO_METADATA|TURNSTILE_SCRIPT|BUSINESS_SCHEMA|__TURNSTILE|__GA4/);
@@ -27,9 +27,9 @@ test("generated sitemap and robots rules expose only clean site routes", async (
   const sitemap = await readFile(path.join(output, "sitemap.xml"), "utf8");
   const robots = await readFile(path.join(output, "robots.txt"), "utf8");
   assert.equal((sitemap.match(/<url>/g) || []).length, 8);
-  assert.match(sitemap, /https:\/\/www\.continentalagro\.in\/contact/);
+  assert.match(sitemap, /https:\/\/continentalagro\.com\/contact/);
   assert.match(robots, /Allow: \//);
-  assert.match(robots, /Sitemap: https:\/\/www\.continentalagro\.in\/sitemap\.xml/);
+  assert.match(robots, /Sitemap: https:\/\/continentalagro\.com\/sitemap\.xml/);
   assert.match(robots, /Disallow: \/api\//);
 });
 

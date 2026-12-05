@@ -20,7 +20,15 @@ export default async function contact(request, context) {
   const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
   const rateLimitSalt = process.env.RATE_LIMIT_SALT;
-  if (!siteUrl || !supabaseUrl || !supabaseSecret || !turnstileSecret || !rateLimitSalt) {
+  const missingConfig = [
+    ["SITE_URL", siteUrl],
+    ["SUPABASE_URL", supabaseUrl],
+    ["SUPABASE_SECRET_KEY", supabaseSecret],
+    ["TURNSTILE_SECRET_KEY", turnstileSecret],
+    ["RATE_LIMIT_SALT", rateLimitSalt]
+  ].filter(([, value]) => !value).map(([key]) => key);
+  if (missingConfig.length) {
+    console.error("contact-api:missing-config", missingConfig.join(","));
     return reply(503, { success: false, message: "Enquiry submission is temporarily unavailable. Please call 1800 120 2845 or email Customerservices@continentalagro.com." });
   }
 
@@ -30,6 +38,7 @@ export default async function contact(request, context) {
     siteOrigin = new URL(siteUrl).origin;
     databaseOrigin = new URL(supabaseUrl).origin;
   } catch {
+    console.error("contact-api:invalid-url-config");
     return reply(503, { success: false, message: "Enquiry submission is temporarily unavailable." });
   }
 
@@ -96,9 +105,13 @@ export default async function contact(request, context) {
       body: JSON.stringify({ p_ip_hash: ipHash }),
       signal: AbortSignal.timeout(8000)
     });
-    if (!rateResponse.ok) throw new Error("rate-limit-check-failed");
+    if (!rateResponse.ok) {
+      console.error("contact-api:rate-limit-http", rateResponse.status);
+      throw new Error("rate-limit-check-failed");
+    }
     if (await rateResponse.json() !== true) return reply(429, { success: false, message: "Too many enquiries from this connection. Please try again in a few minutes." });
   } catch {
+    console.error("contact-api:rate-limit-unavailable");
     return reply(503, { success: false, message: "Enquiry submission is temporarily unavailable. Please call 1800 120 2845 or email Customerservices@continentalagro.com." });
   }
 

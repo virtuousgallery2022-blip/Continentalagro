@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const output = path.join(root, "dist");
-const parsedSiteUrl = new URL(process.env.SITE_URL || "https://www.continentalagro.in");
+const parsedSiteUrl = new URL(process.env.SITE_URL || "https://continentalagro.com");
 
 if (parsedSiteUrl.protocol !== "https:" || parsedSiteUrl.username || parsedSiteUrl.password || parsedSiteUrl.pathname !== "/" || parsedSiteUrl.search || parsedSiteUrl.hash) {
   throw new Error("SITE_URL must be an HTTPS origin without credentials, path, query, or fragment.");
