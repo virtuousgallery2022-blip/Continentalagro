@@ -36,7 +36,8 @@
               <a href="https://www.continentalagro.in" target="_blank" rel="noreferrer"><span>Website</span>www.continentalagro.in</a>
             </div>
           </div>
-          <form class="contact-form reveal" id="contactForm" action="/api/contact" method="post" novalidate>
+          <form class="contact-form reveal" id="contactForm" name="contact" method="post" data-netlify="true" action="/api/contact" novalidate>
+            <input type="hidden" name="form-name" value="contact" />
             <div class="form-trap" aria-hidden="true"><label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
             <input type="hidden" name="formStartedAt" id="formStartedAt" />
             <div class="form-row"><label>Name<input type="text" name="name" placeholder="Your name" autocomplete="name" minlength="2" maxlength="100" required /></label><label>Phone<input type="tel" name="phone" placeholder="Phone number" autocomplete="tel" inputmode="tel" minlength="7" maxlength="32" required /></label></div>

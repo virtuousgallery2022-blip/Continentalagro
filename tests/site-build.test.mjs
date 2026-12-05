@@ -33,6 +33,12 @@ test("generated sitemap and robots rules expose only clean site routes", async (
   assert.match(robots, /Disallow: \/api\//);
 });
 
+test("contact form is discoverable by Netlify form detection and keeps its API endpoint", async () => {
+  const contact = await readFile(path.join(output, "contact.html"), "utf8");
+  assert.match(contact, /<form[^>]*name="contact"[^>]*data-netlify="true"[^>]*action="\/api\/contact"/i);
+  assert.match(contact, /<input type="hidden" name="form-name" value="contact"\s*\/>/i);
+});
+
 test("public build contains only the deployable website", async () => {
   const files = await readdir(output);
   assert.ok(!files.includes("DEPLOYMENT.md"));
